@@ -1,0 +1,733 @@
+<title>bBroker Contract Graph</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161b; --surface: #181d23; --surface-2: #20262d; --surface-3:#262d35; --border: #2c333b;
+      --text: #e7eaec; --text-dim: #a7b0b8; --text-faint: #737d86;
+      --accent: #7bb2d9; --accent-soft: #1c2c37; --accent-text:#a9d2ee;
+      --good: #7cc9a0; --good-soft: #17291f; --good-text:#9adfba;
+      --warn: #e0a565; --warn-soft: #2e2416; --warn-text:#f0c090;
+      --danger: #e0836f; --danger-soft: #2f1c17; --danger-text:#f0a894;
+      --mono-bg: #1b2127; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161b; --surface: #181d23; --surface-2: #20262d; --surface-3:#262d35; --border: #2c333b;
+    --text: #e7eaec; --text-dim: #a7b0b8; --text-faint: #737d86;
+    --accent: #7bb2d9; --accent-soft: #1c2c37; --accent-text:#a9d2ee;
+    --good: #7cc9a0; --good-soft: #17291f; --good-text:#9adfba;
+    --warn: #e0a565; --warn-soft: #2e2416; --warn-text:#f0c090;
+    --danger: #e0836f; --danger-soft: #2f1c17; --danger-text:#f0a894;
+    --mono-bg: #1b2127; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  :root {
+    --bg: #eef1f3; --surface: #ffffff; --surface-2: #e7ebed; --surface-3:#dde2e5; --border: #d2d8db;
+    --text: #181c20; --text-dim: #4c565d; --text-faint: #78828a;
+    --accent: #2f6690; --accent-soft: #e2edf4; --accent-text:#1f4c6d;
+    --good: #3f7d5c; --good-soft: #e2f1e8; --good-text:#2c5c42;
+    --warn: #a06526; --warn-soft: #f6ead6; --warn-text:#7a4d1c;
+    --danger: #a8402f; --danger-soft: #f7e2dd; --danger-text:#832f22;
+    --mono-bg: #e7eaec; --shadow: 0 1px 2px rgba(20,30,40,.06), 0 8px 24px -14px rgba(20,30,40,.18);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 96px; }
+  .prose { max-width: 720px; }
+
+  h1,h2,h3,h4 { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; color: var(--text); }
+  a { color: var(--accent); }
+  code, .mono, .addr, td.num, .num { font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Header ---------- */
+  header.hero {
+    padding: 56px 24px 40px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  }
+  .hero-inner { max-width: 980px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-faint); display:flex; align-items:center; gap:8px; margin-bottom: 14px;
+  }
+  .eyebrow .dot { width:6px; height:6px; border-radius:50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+  h1.title { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.05; margin: 0 0 10px; }
+  .subtitle { color: var(--text-dim); font-size: 17px; max-width: 640px; margin: 0 0 26px; }
+  .idbar {
+    display:flex; flex-wrap:wrap; gap: 10px 28px; padding-top:20px; border-top: 1px dashed var(--border);
+  }
+  .idbar .item { font-size: 13px; }
+  .idbar .k { color: var(--text-faint); text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:700; display:block; margin-bottom:3px;}
+  .idbar .v { color: var(--text); }
+  .idbar a.v { text-decoration:none; border-bottom: 1px solid var(--border); }
+  .idbar a.v:hover { border-color: var(--accent); }
+
+  /* ---------- chips ---------- */
+  .chip {
+    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+    padding: 3px 9px 4px; border-radius: 100px; letter-spacing:.02em; white-space:nowrap; line-height:1.4;
+    border: 1px solid transparent;
+  }
+  .chip-good { background: var(--good-soft); color: var(--good-text); }
+  .chip-warn { background: var(--warn-soft); color: var(--warn-text); }
+  .chip-danger { background: var(--danger-soft); color: var(--danger-text); }
+  .chip-neutral { background: var(--surface-3); color: var(--text-dim); }
+  .chip-accent { background: var(--accent-soft); color: var(--accent-text); }
+
+  /* ---------- layout sections ---------- */
+  section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  .section-head { margin-bottom: 26px; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing:.08em; text-transform:uppercase; color: var(--accent); margin: 0 0 8px; }
+  h2.h { font-size: clamp(22px,3vw,28px); margin: 0 0 8px; }
+  .section-desc { color: var(--text-dim); max-width: 680px; font-size: 15px; }
+
+  /* ---------- TL;DR ---------- */
+  .tldr {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px 28px; box-shadow: var(--shadow);
+  }
+  .tldr h3 { margin: 0 0 16px; font-size: 15px; text-transform:uppercase; letter-spacing:.06em; color: var(--text-faint); }
+  .tldr ol { margin: 0; padding-left: 22px; display:flex; flex-direction:column; gap: 14px; }
+  .tldr li { font-size: 15.5px; }
+  .tldr li b { color: var(--text); }
+  .tldr .tag { display:inline-block; margin-left:6px; }
+
+  /* ---------- diagram ---------- */
+  figure.diagram { margin: 0; padding: 0; }
+  .diagram-frame {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 8px 8px; overflow-x: auto; box-shadow: var(--shadow);
+  }
+  figure.diagram svg { max-width: 100%; height: auto; display:block; margin: 0 auto; color: var(--text-dim); }
+  figcaption { color: var(--text-faint); font-size: 13px; margin-top: 12px; max-width: 680px; }
+  .legend { display:flex; flex-wrap:wrap; gap: 14px 22px; padding: 14px 20px 4px; font-size: 12px; color: var(--text-faint); }
+  .legend span.sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+
+  /* ---------- node card ---------- */
+  .node {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 18px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .node-head {
+    display:flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 18px 22px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .node-head .name { font-weight: 800; font-size: 16.5px; margin: 0 0 4px; letter-spacing:-.01em; }
+  .node-head .role { color: var(--text-dim); font-size: 13.5px; }
+  .node-head .addr { font-size: 12.5px; color: var(--text-dim); word-break: break-all; margin-top: 6px; }
+  .node-head .chips { display:flex; flex-wrap:wrap; gap: 6px; justify-content:flex-end; align-items:flex-start; }
+  .node-body { padding: 18px 22px 20px; }
+  .node-body > *:first-child { margin-top: 0; }
+  .facts { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px 22px; margin: 4px 0 6px; }
+  .fact .k { font-size: 11px; text-transform:uppercase; letter-spacing:.05em; color: var(--text-faint); margin-bottom:3px; }
+  .fact .v { font-size: 13.5px; word-break: break-word; }
+  .node h4.sub { font-size: 12.5px; text-transform: uppercase; letter-spacing:.06em; color: var(--text-faint); margin: 20px 0 10px; }
+  .node p { font-size: 14.5px; color: var(--text-dim); margin: 8px 0; }
+  .fnlist { display:flex; flex-wrap:wrap; gap: 7px; margin: 0; padding:0; list-style:none; }
+  .fnlist li { font-size: 12.5px; background: var(--surface-3); color: var(--text-dim); padding: 3px 9px; border-radius: 6px; }
+  .fnlist li.flag { background: var(--danger-soft); color: var(--danger-text); font-weight:600; }
+  .callout { border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin: 14px 0 6px; border: 1px solid; }
+  .callout-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--warn-text); }
+  .callout-danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger-text); }
+  .callout-good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); color: var(--good-text); }
+
+  /* ---------- tables ---------- */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--surface); min-width: 640px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); font-weight:700; white-space:nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  td .addr-cell { font-size: 12px; color: var(--text-dim); }
+
+  /* ---------- gap list ---------- */
+  .gap { display:grid; grid-template-columns: 28px 1fr; gap: 4px 14px; padding: 16px 18px; border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 10px; background: var(--surface); margin-bottom: 12px; box-shadow: var(--shadow); }
+  .gap .n { font-weight:800; color: var(--warn); font-size: 14px; }
+  .gap .t { font-weight: 700; font-size: 14.5px; margin: 0 0 4px; }
+  .gap .d { font-size: 13.5px; color: var(--text-dim); margin: 0; }
+  .gap .hide { font-size: 13px; color: var(--warn-text); margin: 6px 0 0; }
+  .gap .hide b { font-weight:700; }
+
+  /* ---------- nav index ---------- */
+  nav.index { display:flex; flex-wrap:wrap; gap: 8px; margin: 28px 0 0; }
+  nav.index a {
+    font-size: 12.5px; font-weight: 600; text-decoration:none; color: var(--text-dim);
+    background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 100px;
+  }
+  nav.index a:hover { color: var(--accent); border-color: var(--accent); }
+
+  footer { padding: 40px 0 10px; color: var(--text-faint); font-size: 12.5px; }
+  footer .cols { display:flex; flex-wrap:wrap; gap: 30px; margin-bottom: 20px; }
+  footer h5 { color: var(--text-dim); font-size: 11px; text-transform:uppercase; letter-spacing:.06em; margin: 0 0 8px; }
+  footer ul { margin:0; padding-left:16px; }
+  footer li { margin-bottom: 4px; }
+
+  @media (max-width: 640px) {
+    .node-head { flex-direction: column; }
+    .node-head .chips { justify-content:flex-start; }
+  }
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="dot"></span> Contract graph &middot; resolved &middot; BNB Smart Chain</div>
+    <h1 class="title">bBroker (FlapTaxTokenV3) &mdash; full contract graph</h1>
+    <p class="subtitle">Everything the target token calls, is called by, is owned by, or is quietly exposed to &mdash; resolved through every proxy to real code, with live on-chain state read at the time of this report. Facts only: exploitability is out of scope.</p>
+    <div class="idbar">
+      <div class="item"><span class="k">Target</span><span class="v">bBroker &middot; on-chain name/symbol both read "bBroker"</span></div>
+      <div class="item"><span class="k">Address</span><a class="v mono" href="https://bscscan.com/address/0xf1969f437fe3c485468fb17b0d9861c24dcd7777" target="_blank" rel="noopener">0xf196…d7777</a></div>
+      <div class="item"><span class="k">Chain</span><span class="v">BNB Smart Chain (56)</span></div>
+      <div class="item"><span class="k">Contract type</span><span class="v">EIP-1167 minimal-proxy clone</span></div>
+      <div class="item"><span class="k">Report date</span><span class="v">2026-08-15</span></div>
+    </div>
+    <nav class="index">
+      <a href="#tldr">TL;DR</a>
+      <a href="#diagram">Graph</a>
+      <a href="#identity">Target identity</a>
+      <a href="#state">Live state</a>
+      <a href="#downstream">Downstream</a>
+      <a href="#upstream">Upstream authority</a>
+      <a href="#genuine">Genuineness checks</a>
+      <a href="#siblings">Sibling family</a>
+      <a href="#gaps">Unresolved / gaps</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section id="tldr">
+  <div class="tldr">
+    <h3>Read this first</h3>
+    <ol>
+      <li><b>The listing's "bBroker / SPCXB" pairing is two different tokens, not one.</b> The target's own name and symbol are both literally <code>"bBroker"</code>. <code>SPCXB</code> ("SpaceX") is the <i>quote token</i> on the other side of its only liquidity pool &mdash; a separate, unrelated project. <span class="chip chip-accent">correction</span></li>
+      <li><b>startMigration()/finalizeMigration() do not move funds anywhere.</b> Read directly from the verified implementation: they only flip an internal enum and stamp two timestamps. No destination address exists in this version of the contract &mdash; the "migration = owner-controlled rug destination" framing in the discovery brief does not match the deployed code. <span class="chip chip-good">verified from source</span></li>
+      <li><b>The target's own owner is already the zero address</b> &mdash; its onlyOwner functions (including the migration switches) are permanently dead. But real, live privileged power over this token's economics sits one hop away, in a proxy called <b>Portal</b>, which outright owns both the TaxProcessor and the Dividend contract this token depends on. <span class="chip chip-warn">upstream authority</span></li>
+      <li><b>The quote token this pool is priced against can be minted without limit.</b> <code>SPCXB</code> ("SpaceX") is an upgradeable <code>SecuritiesToken</code> with an uncapped <code>mint()</code>. Resolving all 4 role grants down to their real controlling keys (2 route through named wallet contracts) shows <b>3 distinct EOAs</b> can trigger it, and its entire logic can be swapped out at will by a separate single EOA that controls its upgrade beacon. This is invisible to anyone who reads only the target's own code. <span class="chip chip-danger">critical &mdash; upstream</span></li>
+      <li><b>98.1% of LP tokens are burned</b> to the dead address &mdash; liquidity cannot be pulled by the standard remove-liquidity path. The pool itself is a genuine PancakeSwap V2 pair, created through the real factory. <span class="chip chip-good">positive finding</span></li>
+      <li><b>Two contracts the TaxProcessor delegates all of its admin logic and dispatch logic to are unverified</b> on the block explorer. Strong circumstantial evidence they match the published source &mdash; not cryptographic proof. <span class="chip chip-warn">gap</span></li>
+      <li><b>The shared token implementation is confirmed byte-identical across all 4 named sibling deployments</b> (bytecode, not just source) &mdash; a flaw in it is a flaw in all four at once. Their tax/dividend machinery, however, is <i>not</i> uniformly shared: only one sibling (GMEB) reuses bBroker's exact TaxProcessor/Dividend implementations. <span class="chip chip-accent">family risk</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="diagram">
+  <div class="section-head">
+    <p class="kicker">Map of the map</p>
+    <h2 class="h">The resolved graph, at a glance</h2>
+    <p class="section-desc">Every arrow below is a real, verified relationship pulled from live bytecode and on-chain calls &mdash; not from documentation. Full detail for each node follows in the sections below.</p>
+  </div>
+  <figure class="diagram">
+    <div class="diagram-frame">
+      <svg viewBox="0 0 1180 760" role="img" aria-label="Graph showing the bBroker token clone in the center, its downstream dependencies (TaxProcessor, Dividend contract, and PancakeSwap pool paired against the SpaceX/SPCXB token) below, and the upstream authorities that control it (the Portal contract, its Gnosis Safe governed proxy admin, SwapRegistry, and the single EOA controlling the SpaceX token's upgrade beacon and mint keys) above.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+          <marker id="arrowDanger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#c2593f"/>
+          </marker>
+        </defs>
+
+        <!-- row labels -->
+        <text x="20" y="34" font-size="11" letter-spacing="1.5" fill="currentColor" opacity="0.55">UPSTREAM AUTHORITY</text>
+        <text x="20" y="368" font-size="11" letter-spacing="1.5" fill="currentColor" opacity="0.55">TARGET</text>
+        <text x="20" y="560" font-size="11" letter-spacing="1.5" fill="currentColor" opacity="0.55">DOWNSTREAM</text>
+
+        <!-- ===== Row 1: ultimate authorities ===== -->
+        <g font-size="12.5">
+          <rect x="40" y="50" width="190" height="56" rx="9" fill="none" stroke="currentColor" opacity="0.5"/>
+          <text x="135" y="73" text-anchor="middle" fill="currentColor">Gnosis Safe (3-of-4)</text>
+          <text x="135" y="90" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">governs Portal upgrades</text>
+
+          <rect x="270" y="50" width="190" height="56" rx="9" fill="none" stroke="currentColor" opacity="0.5"/>
+          <text x="365" y="73" text-anchor="middle" fill="currentColor">EOA</text>
+          <text x="365" y="90" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">SwapRegistry proxy-admin owner</text>
+
+          <rect x="740" y="50" width="230" height="56" rx="9" stroke="#c2593f" fill="none" stroke-width="1.4"/>
+          <text x="855" y="73" text-anchor="middle" fill="#c2593f" font-weight="700">Single EOA</text>
+          <text x="855" y="90" text-anchor="middle" fill="#c2593f" opacity="0.85" font-size="11">owns the SpaceX/GameStop beacon</text>
+        </g>
+
+        <!-- ===== Row 2: mid-layer controllers ===== -->
+        <g font-size="12.5">
+          <rect x="60" y="150" width="170" height="56" rx="9" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="145" y="173" text-anchor="middle" fill="currentColor">ProxyAdmin</text>
+          <text x="145" y="190" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">upgrades Portal</text>
+
+          <rect x="290" y="150" width="170" height="56" rx="9" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="375" y="173" text-anchor="middle" fill="currentColor">ProxyAdmin</text>
+          <text x="375" y="190" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">upgrades SwapRegistry</text>
+
+          <rect x="740" y="150" width="230" height="56" rx="9" stroke="#c2593f" fill="none" stroke-width="1.4"/>
+          <text x="855" y="173" text-anchor="middle" fill="#c2593f" font-weight="700">UpgradeableBeacon</text>
+          <text x="855" y="190" text-anchor="middle" fill="#c2593f" opacity="0.85" font-size="11">shared by ≥2 sibling quote-tokens</text>
+        </g>
+
+        <!-- ===== Row 3: Portal + SwapRegistry + SecuritiesToken impl ===== -->
+        <g font-size="12.5">
+          <rect x="60" y="250" width="290" height="64" rx="10" fill="currentColor" opacity="0.08" stroke="currentColor" stroke-width="1.4"/>
+          <text x="205" y="276" text-anchor="middle" fill="currentColor" font-weight="700">Portal (TransparentUpgradeableProxy)</text>
+          <text x="205" y="294" text-anchor="middle" fill="currentColor" opacity="0.65" font-size="11">owns TaxProcessor &amp; Dividend outright</text>
+
+          <rect x="380" y="250" width="200" height="64" rx="10" fill="none" stroke="currentColor" opacity="0.6"/>
+          <text x="480" y="276" text-anchor="middle" fill="currentColor">SwapRegistry</text>
+          <text x="480" y="294" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">dividend swap-path lookup</text>
+
+          <rect x="740" y="250" width="230" height="64" rx="10" stroke="#c2593f" fill="#c2593f" fill-opacity="0.08" stroke-width="1.4"/>
+          <text x="855" y="273" text-anchor="middle" fill="#c2593f" font-weight="700">SecuritiesToken impl</text>
+          <text x="855" y="290" text-anchor="middle" fill="#c2593f" opacity="0.9" font-size="10.5">uncapped mint() · pause · blocklist</text>
+        </g>
+
+        <!-- ===== Row 4: TARGET ===== -->
+        <rect x="440" y="368" width="260" height="70" rx="12" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2"/>
+        <text x="570" y="396" text-anchor="middle" fill="currentColor" font-weight="800" font-size="15">bBroker clone</text>
+        <text x="570" y="415" text-anchor="middle" fill="currentColor" opacity="0.65" font-size="11">EIP-1167 → FlapTaxTokenV3 impl · owner = 0x0</text>
+
+        <!-- ===== Row 5: downstream ===== -->
+        <g font-size="12.5">
+          <rect x="60" y="560" width="200" height="60" rx="10" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="160" y="585" text-anchor="middle" fill="currentColor">TaxProcessor</text>
+          <text x="160" y="602" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">owner = Portal</text>
+
+          <rect x="300" y="560" width="200" height="60" rx="10" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="400" y="585" text-anchor="middle" fill="currentColor">Dividend</text>
+          <text x="400" y="602" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">owner = Portal</text>
+
+          <rect x="540" y="560" width="200" height="60" rx="10" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="640" y="585" text-anchor="middle" fill="currentColor">PancakePair (LP)</text>
+          <text x="640" y="602" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">98.1% of LP tokens burned</text>
+
+          <rect x="780" y="560" width="220" height="60" rx="10" stroke="#c2593f" fill="none" stroke-width="1.4"/>
+          <text x="890" y="585" text-anchor="middle" fill="#c2593f" font-weight="700">SpaceX / SPCXB</text>
+          <text x="890" y="602" text-anchor="middle" fill="#c2593f" opacity="0.85" font-size="11">BeaconProxy · quote token</text>
+        </g>
+
+        <!-- ===== Arrows ===== -->
+        <!-- Safe -> ProxyAdmin(Portal) -->
+        <line x1="135" y1="106" x2="145" y2="150" stroke="currentColor" opacity="0.55" marker-end="url(#arrow)"/>
+        <!-- EOA -> ProxyAdmin(SwapReg) -->
+        <line x1="365" y1="106" x2="375" y2="150" stroke="currentColor" opacity="0.55" marker-end="url(#arrow)"/>
+        <!-- EOA -> Beacon (danger) -->
+        <line x1="855" y1="106" x2="855" y2="150" stroke="#c2593f" marker-end="url(#arrowDanger)"/>
+        <!-- ProxyAdmin -> Portal -->
+        <line x1="145" y1="206" x2="180" y2="250" stroke="currentColor" opacity="0.55" marker-end="url(#arrow)"/>
+        <!-- ProxyAdmin -> SwapRegistry -->
+        <line x1="375" y1="206" x2="460" y2="250" stroke="currentColor" opacity="0.55" marker-end="url(#arrow)"/>
+        <!-- Beacon -> SecuritiesToken impl (danger) -->
+        <line x1="855" y1="206" x2="855" y2="250" stroke="#c2593f" marker-end="url(#arrowDanger)"/>
+
+        <!-- Portal -> TARGET owns TaxProcessor/Dividend (curve down to target row, label "owns") -->
+        <path d="M205,314 C205,400 380,410 440,404" fill="none" stroke="currentColor" opacity="0.6" marker-end="url(#arrow)"/>
+        <text x="230" y="345" font-size="11" fill="currentColor" opacity="0.7">owns TaxProcessor &amp; Dividend</text>
+
+        <!-- SwapRegistry -> TaxProcessor (used by) -->
+        <path d="M470,314 C470,420 300,480 200,560" fill="none" stroke="currentColor" opacity="0.45" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+        <text x="440" y="470" font-size="10.5" fill="currentColor" opacity="0.6">swap-path lookup (dormant)</text>
+
+        <!-- SecuritiesToken impl -> quote token (delegatecall / logic) -->
+        <path d="M855,314 C855,420 900,480 900,560" fill="none" stroke="#c2593f" marker-end="url(#arrowDanger)"/>
+        <text x="905" y="470" font-size="10.5" fill="#c2593f">is the logic for</text>
+
+        <!-- TARGET -> downstream -->
+        <path d="M500,438 C400,480 250,520 160,560" fill="none" stroke="currentColor" opacity="0.75" marker-end="url(#arrow)"/>
+        <text x="330" y="500" font-size="11" fill="currentColor" opacity="0.7">sends tax to</text>
+
+        <path d="M540,438 C480,480 440,520 400,560" fill="none" stroke="currentColor" opacity="0.75" marker-end="url(#arrow)"/>
+        <text x="490" y="512" font-size="11" fill="currentColor" opacity="0.7">setShare()</text>
+
+        <path d="M620,438 C630,480 635,520 640,560" fill="none" stroke="currentColor" opacity="0.75" marker-end="url(#arrow)"/>
+        <text x="645" y="500" font-size="11" fill="currentColor" opacity="0.7">is 8.9% of supply in</text>
+
+        <!-- pool -> quote token (paired against) -->
+        <line x1="740" y1="590" x2="780" y2="590" stroke="#c2593f" marker-end="url(#arrowDanger)"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:currentColor;opacity:.65"></span>verified, on-chain confirmed relationship</span>
+      <span><span class="sw" style="background:#c2593f"></span>single-key / uncapped-mint risk path (see upstream section)</span>
+      <span>┄┄ dashed = wired but currently dormant</span>
+    </div>
+    <figcaption>The target (center) is the smallest, least interesting node in its own graph. Real power sits above it (Portal owns its fee &amp; dividend machinery; a lone EOA controls the logic of the asset its pool is priced in) and the pool's other side is exposed to an uncapped mint function the target's own code never mentions.</figcaption>
+  </figure>
+</section>
+
+<section id="identity">
+  <div class="section-head">
+    <p class="kicker">01 &middot; Target identity</p>
+    <h2 class="h">What's actually deployed at the given address</h2>
+  </div>
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">bBroker &mdash; FlapTaxTokenV3 clone</p>
+        <p class="role">EIP-1167 minimal-proxy clone, not a standalone contract</p>
+        <p class="addr mono">0xf1969f437fe3c485468fb17b0d9861c24dcd7777</p>
+      </div>
+      <div class="chips">
+        <span class="chip chip-accent">EIP-1167 clone</span>
+        <span class="chip chip-good">implementation verified</span>
+        <span class="chip chip-warn">owner = zero address</span>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>BscScan's <code>getsourcecode</code> reports <code>Proxy: 0</code> with no implementation field for this address &mdash; but the deployed bytecode is exactly the 45-byte EIP-1167 pattern (<code>363d3d373d3d3d363d73…5af43d82803e903d91602b57fd5bf3</code>), independently decoded to confirm it delegatecalls to an implementation contract. BscScan is auto-resolving and displaying that implementation's source without setting its own proxy-detection fields &mdash; a display quirk, not a proxy that hides from inspection once you check the raw bytecode.</p>
+      <div class="callout callout-good"><b>Naming correction:</b> the discovery listing's title "bBroker / SPCXB" describes a trading pair, not one token's two names. On-chain <code>name()</code> and <code>symbol()</code> both read exactly <code>"bBroker"</code>. <code>SPCXB</code> is the ticker of the separate token this pool is quoted against (see §&nbsp;Upstream authority) &mdash; it is not this contract.</p></div>
+      <div class="facts">
+        <div class="fact"><div class="k">Resolved implementation</div><div class="v mono">0x024f18294970b5c76c0691b87f138a0317156422</div></div>
+        <div class="fact"><div class="k">Implementation contract name</div><div class="v">FlapTaxTokenV3</div></div>
+        <div class="fact"><div class="k">Compiler</div><div class="v mono">v0.8.24+commit.e11b9ed9</div></div>
+        <div class="fact"><div class="k">Source pulled</div><div class="v">24 files, full standard-JSON bundle, read in full</div></div>
+        <div class="fact"><div class="k">Shared with</div><div class="v">3 confirmed sibling clones &mdash; see §&nbsp;Sibling family</div></div>
+      </div>
+      <h4 class="sub">On startMigration / finalizeMigration</h4>
+      <p>Read directly from the verified implementation. Both functions are <code>onlyOwner</code> and both only touch the packed <code>poolState</code> struct:</p>
+      <ul style="font-size:14px; color:var(--text-dim); margin:6px 0;">
+        <li><code>startMigration()</code>: if state is <code>BondingCurve</code>, sets it to <code>Migrating</code>. No other effect.</li>
+        <li><code>finalizeMigration()</code>: if state is <code>Migrating</code>, sets it to <code>TaxEnforcedAntiFarmer</code> and stamps <code>taxExpirationTime</code>/<code>antiFarmerExpirationTime</code>. No other effect.</li>
+      </ul>
+      <p>Neither function takes a destination parameter, transfers a token, or calls out to another contract. There is no "migration destination" in this contract version to be owner-controlled. The real fund custody during the pre-DEX phase belongs to <b>Portal</b> (§&nbsp;Upstream authority), which runs the bonding curve and appears to have already moved real liquidity into the verified PancakeSwap pool before flipping this switch.</p>
+    </div>
+  </div>
+</section>
+
+<section id="state">
+  <div class="section-head">
+    <p class="kicker">02 &middot; Live state</p>
+    <h2 class="h">What's true right now, not what the code allows</h2>
+    <p class="section-desc">Read live via <code>eth_call</code> against the deployed clone at block ~116,120,631 (2026-08-15). All onlyOwner functions on the target itself are dead &mdash; owner is the zero address.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Value</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>owner()</td><td class="num mono">0x0000…0000</td><td>Renounced or never set past factory init &mdash; exact history unresolved, see gaps</td></tr>
+        <tr><td>state()</td><td class="num">2 &mdash; TaxEnforcedAntiFarmer</td><td>Fully migrated; both migration switches already fired</td></tr>
+        <tr><td>buyTaxRate / sellTaxRate</td><td class="num">0 / 100 bps</td><td>0% buy, 1% sell</td></tr>
+        <tr><td>totalSupply</td><td class="num">1,000,000,000</td><td>= immutable maxSupply, fully minted at init</td></tr>
+        <tr><td>balanceOf(self)</td><td class="num">363,560.26</td><td>Tax tokens collected, awaiting liquidation</td></tr>
+        <tr><td>liquidationThreshold</td><td class="num">400,000</td><td>Ceiling = START_LIQ_THRESHOLD; floor MIN_LIQ_THRESHOLD = 50,000</td></tr>
+        <tr><td>antiFarmerDuration / expiry</td><td class="num">30 days / unix 1789219934</td><td></td></tr>
+        <tr><td>v2Router</td><td class="num mono">0x10ED43…6024</td><td>Genuine PancakeSwap V2 Router &mdash; see §&nbsp;Genuineness</td></tr>
+        <tr><td>mainPool</td><td class="num mono">0xe86fe1…c5c5b</td><td>Genuine PancakePair &mdash; see §&nbsp;Genuineness</td></tr>
+        <tr><td>quoteToken</td><td class="num mono">0xbe9d15…3103e1</td><td>"SpaceX" / SPCXB &mdash; see §&nbsp;Upstream authority</td></tr>
+        <tr><td>taxProcessor</td><td class="num mono">0xab94d8…534bfe</td><td>EIP-1167 clone &mdash; see §&nbsp;Downstream</td></tr>
+        <tr><td>dividendContract</td><td class="num mono">0xcdde5b…e4c12a</td><td>EIP-1167 clone &mdash; see §&nbsp;Downstream</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="downstream">
+  <div class="section-head">
+    <p class="kicker">03 &middot; Downstream</p>
+    <h2 class="h">Everything the target leans on</h2>
+    <p class="section-desc">Contracts the target calls into, holds addresses for, or hands control to. Every proxy below is resolved to the code that actually runs.</p>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">TaxProcessor clone</p>
+        <p class="role">Receives every collected tax, swaps and routes it</p>
+        <p class="addr mono">0xab94d82edf0e8b95ef3265d28497d7ad45534bfe</p>
+      </div>
+      <div class="chips"><span class="chip chip-accent">EIP-1167 clone</span><span class="chip chip-good">impl verified</span></div>
+    </div>
+    <div class="node-body">
+      <div class="facts">
+        <div class="fact"><div class="k">Implementation</div><div class="v mono">0x9fe67a78f05c6569db77e3f4d957ed67bddc9569 &middot; TaxProcessorUniV2</div></div>
+        <div class="fact"><div class="k">owner()</div><div class="v mono">0xe2ce6ab8…9de0 = Portal (see upstream)</div></div>
+        <div class="fact"><div class="k">feeReceiver</div><div class="v mono">0x8a08d98c…7ab0e &mdash; Gnosis Safe, 3-of-4</div></div>
+        <div class="fact"><div class="k">marketAddress</div><div class="v mono">0x421104a9…c2b9c14 &mdash; unverified contract</div></div>
+        <div class="fact"><div class="k">dividendAddress</div><div class="v mono">= dividendContract clone below</div></div>
+        <div class="fact"><div class="k">swapRegistry (immutable)</div><div class="v mono">0x644a8f56…c2fbeb6 &mdash; proxy, see upstream</div></div>
+        <div class="fact"><div class="k">weth (immutable)</div><div class="v mono">0xbb4cdb9c…9173bc095c &mdash; genuine WBNB</div></div>
+        <div class="fact"><div class="k">flapBlackHole (immutable)</div><div class="v mono">0x…dEaD</div></div>
+        <div class="fact"><div class="k">commissionReceiver / converter</div><div class="v">both address(0) &mdash; disabled</div></div>
+        <div class="fact"><div class="k">totalQuoteSentToMarketing</div><div class="v">303.26 quote tokens (only nonzero running total)</div></div>
+      </div>
+
+      <div class="callout callout-warn"><b>Delegatecall diamond, two unverified links.</b> All admin functions (initialize, setters, withdrawAll) execute via <code>delegatecall</code> into an immutable <code>ADMIN_IMPL</code>; all tax dispatch logic executes via <code>delegatecall</code> into an immutable <code>DISPATCH_IMPL</code>. Both addresses are <b>unverified</b> on the block explorer:
+        <ul style="margin:8px 0 0;">
+          <li><code>ADMIN_IMPL = 0x4eaa85438001a02014c6f61dd993883f6674c90b</code></li>
+          <li><code>DISPATCH_IMPL = 0x54f66a84d50eff0b0a2b4e1fa3806567149fdcce</code></li>
+        </ul>
+        The verified source bundle for TaxProcessorUniV2 <i>defines</i> contracts named <code>TaxProcessorAdminImpl</code> and <code>TaxProcessorV2DispatchImpl</code> with matching constructor signatures, deployed via <code>new</code> from the same constructor that sets these two immutables &mdash; strong circumstantial evidence they are exactly that code. This is not a bytecode-level proof. Treat as unverified until someone confirms the match directly.</div>
+
+      <h4 class="sub">Privileged functions (onlyOwner = Portal)</h4>
+      <ul class="fnlist">
+        <li>setReceivers</li><li>setFeeRate</li><li>setCommissionConfig</li><li>setDividendToken</li>
+        <li>setConverter</li><li>setLiqExpectedOutputAmount</li><li>setAutoForwarding</li>
+        <li class="flag">withdrawAll(token, to) &mdash; unrestricted sweep</li>
+        <li>setDispatchThreshold</li><li>setDispatchCheckCooldown</li>
+      </ul>
+      <p style="margin-top:10px;">Plus one <code>onlyPortal</code> function (V4/PCS-Infinity-CL migrator config) and <code>onlyTaxToken</code> <code>processTaxTokens</code>, callable only by the bBroker clone itself.</p>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">Dividend clone</p>
+        <p class="role">MasterChef-style share/dividend accounting for holders</p>
+        <p class="addr mono">0xcdde5ba567c2f85b979117e21ba1c2d6f2e4c12a</p>
+      </div>
+      <div class="chips"><span class="chip chip-accent">EIP-1167 clone</span><span class="chip chip-good">impl verified</span></div>
+    </div>
+    <div class="node-body">
+      <div class="facts">
+        <div class="fact"><div class="k">Implementation</div><div class="v mono">0x666c0a0e0cccb2305bc2d9aa6445c3ff076bb031 &middot; Dividend</div></div>
+        <div class="fact"><div class="k">owner()</div><div class="v mono">0xe2ce6ab8…9de0 = Portal</div></div>
+        <div class="fact"><div class="k">totalShares</div><div class="v">703,039,067.26</div></div>
+        <div class="fact"><div class="k">minimumShareBalance</div><div class="v">10,000 bBroker</div></div>
+        <div class="fact"><div class="k">dividendToken</div><div class="v mono">= quoteToken (SpaceX / SPCXB)</div></div>
+      </div>
+      <h4 class="sub">Privileged functions (onlyOwner = Portal)</h4>
+      <ul class="fnlist">
+        <li>setDeferredOrigin</li><li>setKeeper</li><li>setDividendReceiver</li>
+        <li>excludeAddress / unexcludeAddress</li><li>setDividendToken</li><li>setMinimumShareBalance</li>
+        <li class="flag">emergencyWithdraw(token, amount, to) &mdash; unrestricted sweep</li>
+      </ul>
+      <p>Current <code>keepers</code> mapping membership was not enumerated (no public enumerator on this role) &mdash; see gaps.</p>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">Main liquidity pool</p>
+        <p class="role">PancakeSwap V2 pair, bBroker / SpaceX(SPCXB)</p>
+        <p class="addr mono">0xe86fe12052c138e9b5b641364d5e5765310c5c5b</p>
+      </div>
+      <div class="chips"><span class="chip chip-good">genuine PancakePair</span><span class="chip chip-good">98.1% LP burned</span></div>
+    </div>
+    <div class="node-body">
+      <div class="facts">
+        <div class="fact"><div class="k">Contract</div><div class="v">PancakePair, compiler v0.5.16 &mdash; canonical template</div></div>
+        <div class="fact"><div class="k">factory()</div><div class="v mono">0xcA143CE3…350c73 &mdash; matches router's own factory()</div></div>
+        <div class="fact"><div class="k">token0 / token1</div><div class="v">SpaceX(SPCXB) / bBroker</div></div>
+        <div class="fact"><div class="k">reserve0 (SpaceX)</div><div class="v">302.82</div></div>
+        <div class="fact"><div class="k">reserve1 (bBroker)</div><div class="v">88,928,431.34 &nbsp;(8.89% of total supply)</div></div>
+        <div class="fact"><div class="k">LP total supply</div><div class="v">136,209.59</div></div>
+        <div class="fact"><div class="k">LP burned to 0x…dEaD</div><div class="v">133,630.62 &nbsp;(98.11%)</div></div>
+        <div class="fact"><div class="k">LP unaccounted</div><div class="v">2,578.97 &nbsp;(1.89%) &mdash; holder not identified, see gaps</div></div>
+      </div>
+      <div class="callout callout-good">Liquidity cannot be pulled through the ordinary remove-liquidity path: 98.11% of LP tokens sit at the burn address. The pool itself was created through the real PancakeSwap V2 factory, cross-checked against the router's own <code>factory()</code> return &mdash; not a spoofed clone.</div>
+      <p>The claimed $133,677 TVL was not independently re-priced against a USD oracle here; the reserve figures above are the primary-source ground truth.</p>
+    </div>
+  </div>
+</section>
+
+<section id="upstream">
+  <div class="section-head">
+    <p class="kicker">04 &middot; Upstream authority</p>
+    <h2 class="h">What holds power over the target without being the target</h2>
+    <p class="section-desc">The target's own owner is dead. This is where the live power actually is.</p>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">Portal</p>
+        <p class="role">Owns TaxProcessor and Dividend outright; ran the launch</p>
+        <p class="addr mono">0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0</p>
+      </div>
+      <div class="chips"><span class="chip chip-warn">TransparentUpgradeableProxy</span><span class="chip chip-good">admin = 3-of-4 Safe</span></div>
+    </div>
+    <div class="node-body">
+      <p>The single most powerful entity over this token. A genuine, verified <code>TransparentUpgradeableProxy</code> (EIP-1967) &mdash; not a clone. <b>Owns both the TaxProcessor and Dividend contracts the target depends on</b> (<code>onlyOwner</code> on both, including their unrestricted sweep functions), and was almost certainly the caller that ran <code>initialize()</code> / <code>startMigration()</code> / <code>finalizeMigration()</code> on the target during launch.</p>
+      <div class="facts">
+        <div class="fact"><div class="k">Current implementation</div><div class="v mono">0x153378bbfa36411d34c20862725223e11665b74f &middot; "Portal", verified, 485KB</div></div>
+        <div class="fact"><div class="k">Proxy admin</div><div class="v mono">0xb2480c2d17bf4510701c4def374de6d22e039bd4 &middot; ProxyAdmin, verified</div></div>
+        <div class="fact"><div class="k">ProxyAdmin owner</div><div class="v mono">0x1f96bc88f0794060433be5f3ec9159a9c4f08a3b &middot; Gnosis Safe</div></div>
+        <div class="fact"><div class="k">Safe threshold</div><div class="v">3-of-4</div></div>
+        <div class="fact"><div class="k">Safe signers</div><div class="v mono" style="font-size:11.5px; line-height:1.6;">0xa85c06f5…4ec<br>0x29a64981…491<br>0x01db3757…845<br>0x705163cf…1c2</div></div>
+      </div>
+      <p>Live cross-check: Portal's own <code>getTokenV8(target)</code> record reports status <b>DEX</b> (fully migrated), pool = the exact mainPool address above, buyTaxRate/sellTaxRate = 0/100 &mdash; consistent, independent confirmation of everything read directly from the token.</p>
+      <div class="callout callout-warn">Portal's 485KB implementation was resolved and its role/relationships confirmed via the calls above, but not read function-by-function. Bonding-curve pricing internals and any admin entry points beyond what TaxProcessor's interface exposes were not fully audited &mdash; see gaps.</div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">SwapRegistry</p>
+        <p class="role">Dividend-token swap-path lookup for TaxProcessor</p>
+        <p class="addr mono">0x644a8f560138418bad4edefc7c17878a3c2fbeb6</p>
+      </div>
+      <div class="chips"><span class="chip chip-warn">TransparentUpgradeableProxy</span><span class="chip chip-danger">admin = single EOA</span></div>
+    </div>
+    <div class="node-body">
+      <div class="facts">
+        <div class="fact"><div class="k">Implementation</div><div class="v mono">0x9a681bc1350636bbf81085207cde7485daa67a65 &mdash; <b style="color:var(--danger-text);">unverified</b></div></div>
+        <div class="fact"><div class="k">Proxy admin</div><div class="v mono">0x830c709805612ab460c3c1e249cfc058cb049d95 &middot; ProxyAdmin, verified</div></div>
+        <div class="fact"><div class="k">ProxyAdmin owner</div><div class="v mono">0x8187f13ed6c7c9554afe4dd4c4d4960174846063 &middot; bare EOA, not a multisig</div></div>
+      </div>
+      <div class="callout callout-warn"><b>SwapRegistry's actual logic is unverified.</b> The proxy shell is a standard, verified <code>TransparentUpgradeableProxy</code>, but the implementation it points to (<code>0x9a681bc1…7485daa67a65</code>) has no published source. Not actively exercised for this specific token right now &mdash; <code>converter</code> on TaxProcessor is <code>address(0)</code>, so no swap path is being looked up today &mdash; but nobody outside the deployer can currently confirm what this contract does when it is used, and a single EOA (no multisig) can replace it at any time.</div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head">
+      <div>
+        <p class="name">SpaceX / SPCXB &mdash; the pool's quote token</p>
+        <p class="role">Upgradeable "SecuritiesToken" &mdash; the biggest blind spot in this graph</p>
+        <p class="addr mono">0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1</p>
+      </div>
+      <div class="chips"><span class="chip chip-danger">uncapped mint</span><span class="chip chip-danger">single-EOA upgrade key</span><span class="chip chip-warn">BeaconProxy</span></div>
+    </div>
+    <div class="node-body">
+      <p>This is the token's own code never mentioning it, exactly as the brief for this exercise predicted: the target's LP pool is priced against an asset with an admin-mintable, admin-pausable, admin-blocklistable supply, controlled by keys entirely outside the target's own contract.</p>
+      <div class="facts">
+        <div class="fact"><div class="k">Proxy type</div><div class="v">BeaconProxy (OZ), verified, 283 bytes</div></div>
+        <div class="fact"><div class="k">Beacon</div><div class="v mono">0x156d6dce9a4f6139a3406f1f021f1a4880de93a3 &middot; UpgradeableBeacon, verified</div></div>
+        <div class="fact"><div class="k">Beacon owner</div><div class="v mono" style="color:var(--danger-text); font-weight:700;">0x4333daf4481f281f3d3d2b8735ce80bc00028d0c &mdash; single bare EOA</div></div>
+        <div class="fact"><div class="k">Current logic</div><div class="v mono">0xcfed6c4679297ea4889f8183bc057b4a86c64e46 &middot; "SecuritiesToken", verified, 227KB</div></div>
+        <div class="fact"><div class="k">On-chain name / symbol</div><div class="v">"SpaceX" / "SPCXB"</div></div>
+        <div class="fact"><div class="k">Identifier</div><div class="v mono">AE000A4AVAW6 &mdash; ISIN-style code</div></div>
+        <div class="fact"><div class="k">Total supply (live)</div><div class="v">477,531.64</div></div>
+        <div class="fact"><div class="k">mintEnabled / burnEnabled</div><div class="v">true / true, right now</div></div>
+      </div>
+      <div class="callout callout-danger"><b>One beacon, multiple tokens.</b> This exact beacon (<code>0x156d6dce…</code>) is confirmed shared by at least one sibling's quote token too &mdash; GMEB's pool is priced against a "GameStop"/GMEB token on the <i>same</i> beacon, same owner EOA. One key can change the transfer/mint/compliance logic for every token pointed at it, simultaneously.</div>
+      <h4 class="sub">Who can actually mint / burn / reconfigure this token, right now</h4>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Holder</th><th>Type</th><th>Grants</th></tr></thead>
+          <tbody>
+            <tr><td>DEFAULT_ADMIN_ROLE</td><td class="addr-cell mono">0x45e35fe982f3869221b222abea372fa97aa7679d</td><td><span class="chip chip-neutral">EOA</span></td><td>mint, burn, setCompliance, setPauseManager, name/symbol/identifier overrides, role management</td></tr>
+            <tr><td>ISSUER_ROLE</td><td class="addr-cell mono">0xa42436335a41fa6c82cde224ae2b82c025027e5b</td><td><span class="chip chip-neutral">EOA</span></td><td>mint, burn <i>(direct)</i></td></tr>
+            <tr><td>ISSUER_ROLE</td><td class="addr-cell mono">0x5948602680fe4aea08d98302337a2715b3aadad1</td><td><span class="chip chip-warn">"OperatorWallet"</span> → verified, 0xd00eb2a8…f07dd</td><td>mint, burn (wrapped)</td></tr>
+            <tr><td>ISSUER_ROLE</td><td class="addr-cell mono">0xc94e485510c458860f89d23dcb8dd34bd10e6b8b</td><td><span class="chip chip-warn">"BurnWallet"</span> → verified, 0x72f6389c…e56d17</td><td>burn (wrapped)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:14px;"><code>mint(uint256 amount) external onlyAdminOrIssuer</code> mints straight to <code>msg.sender</code> with <b>no supply cap in the function body</b>. The two proxy-based ISSUER_ROLE holders resolved to named, verified wallet contracts, and their own access control collapses the real key count further:</p>
+      <ul style="font-size:14px; color:var(--text-dim); margin:6px 0;">
+        <li><b>OperatorWallet</b>'s <code>mint(...)</code> is gated <code>onlyOperatorAndOwner</code> &mdash; live-checked owner = <code>0xb2f56fc21efe0f3921fc28adecacc36a4bfdcac1</code>, operator = <code>0xa42436335a…027e5b</code> (the same address that also holds ISSUER_ROLE directly).</li>
+        <li><b>BurnWallet</b>'s <code>burn(...)</code> is <code>onlyOwner</code>-gated only &mdash; live-checked owner = <code>0xa42436335a…027e5b</code>, the same address again.</li>
+      </ul>
+      <div class="callout callout-danger">Resolving both wallet proxies shows the 4-address role list overstates independence: <b>a single EOA (<code>0xa42436335a…027e5b</code>) sits behind 3 of the 4 mint/burn paths</b> &mdash; directly, as OperatorWallet's operator, and as BurnWallet's sole owner. Only <code>0x45e35fe9…7679d</code> (admin) and <code>0xb2f56fc2…fdcac1</code> (OperatorWallet's separate owner) are genuinely distinct keys. Real count: <b>3 distinct EOAs</b> can cause SPCXB to be minted or burned today, not 4.</div>
+      <h4 class="sub">Compliance &amp; pause &mdash; live-checked, currently permissive</h4>
+      <div class="facts">
+        <div class="fact"><div class="k">Compliance module</div><div class="v mono">0x53dba7aabde774787a1f57236b235567da8e14f4 &middot; verified</div></div>
+        <div class="fact"><div class="k">Is mainPool blocklisted?</div><div class="v" style="color:var(--good-text); font-weight:700;">No (live-checked)</div></div>
+        <div class="fact"><div class="k">Compliance DEFAULT_ADMIN_ROLE</div><div class="v mono">0x6f64f80b50efbf0f5f13d72d16ec17a59abbe5c6</div></div>
+        <div class="fact"><div class="k">PauseManager</div><div class="v mono">0x9fc74be63f3589485b2423984a7a0557e0cf700a &middot; verified</div></div>
+        <div class="fact"><div class="k">allTokensPaused / this token paused?</div><div class="v" style="color:var(--good-text); font-weight:700;">false / false (live-checked)</div></div>
+      </div>
+      <p>Compliance's <code>OPS_ROLE</code>/<code>COMPLIANCE_ROLE</code> holders and PauseManager's <code>OPS_ROLE</code> holders beyond each contract's single enumerated <code>DEFAULT_ADMIN_ROLE</code> address were not enumerated &mdash; see gaps. Either module can block the pool address or freeze the token outright at any time; today, neither has.</p>
+    </div>
+  </div>
+</section>
+
+<section id="genuine">
+  <div class="section-head">
+    <p class="kicker">05 &middot; Genuineness checks</p>
+    <h2 class="h">Do the shared building blocks match their known-good originals?</h2>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>mainPool.factory() vs. v2Router.factory()</td><td><span class="chip chip-good">match</span> both return <code>0xcA143CE32Fe78f1f7019d7d551a6402fC5350c73</code> &mdash; the pool was created by the real PancakeSwap V2 factory, not a spoof</td></tr>
+        <tr><td>v2Router.WETH() vs. TaxProcessor's stored <code>weth</code></td><td><span class="chip chip-good">match</span> both return the same address, independently cross-checked against the router's own record &mdash; genuine WBNB</td></tr>
+        <tr><td>mainPool contract template</td><td><span class="chip chip-good">match</span> verified as <code>PancakePair</code>, compiler v0.5.16 &mdash; the canonical template, not a modified copy</td></tr>
+        <tr><td>ProxyAdmin contracts (Portal, SwapRegistry)</td><td><span class="chip chip-good">match</span> both verified as standard OpenZeppelin <code>ProxyAdmin</code></td></tr>
+        <tr><td>Beacon contract (quote token)</td><td><span class="chip chip-good">match</span> verified as standard OpenZeppelin <code>UpgradeableBeacon</code></td></tr>
+        <tr><td>Token implementation bytecode across siblings</td><td><span class="chip chip-good">byte-identical</span> confirmed via raw <code>eth_getCode</code> comparison, not just matching source metadata &mdash; see §&nbsp;Sibling family</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="section-desc" style="margin-top:16px;">Nothing checked in this section came back altered from its known-good form. The risk in this graph is not spoofed infrastructure &mdash; it's real, correctly-built infrastructure with centralized keys sitting on top of it.</p>
+</section>
+
+<section id="siblings">
+  <div class="section-head">
+    <p class="kicker">06 &middot; Sibling family</p>
+    <h2 class="h">Shared-template risk across the 4 named deployments</h2>
+    <p class="section-desc">All 4 clone the exact same 0x024f1829…156422 implementation &mdash; confirmed by raw bytecode, not just matching source. A flaw there is a flaw in all four simultaneously. Everything below that, however, diverges more than the discovery brief assumed.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>bBroker (target)</th><th>GMEB</th><th>MAX</th><th>MarsCoin</th></tr></thead>
+      <tbody>
+        <tr><td>Address</td><td class="addr-cell mono">0xf1969f…d7777</td><td class="addr-cell mono">0xede007…47777</td><td class="addr-cell mono">0xe9Bc5C…77777</td><td class="addr-cell mono">0xfe189e…c7777</td></tr>
+        <tr><td>name() / symbol()</td><td>bBroker / bBroker</td><td>utility token / utility</td><td>Giggle Mascot / Max</td><td>MarsCoin / MarsCoin</td></tr>
+        <tr><td>Token implementation</td><td colspan="4" style="text-align:center;"><span class="chip chip-good">byte-identical on all four &mdash; 0x024f1829…156422</span></td></tr>
+        <tr><td>owner()</td><td colspan="4" style="text-align:center;">zero address on all four</td></tr>
+        <tr><td>state()</td><td colspan="4" style="text-align:center;">2 &mdash; TaxEnforcedAntiFarmer on all four</td></tr>
+        <tr><td>buy / sell tax</td><td>0 / 100 bps</td><td>100 / 100 bps</td><td>300 / 300 bps</td><td>300 / 300 bps</td></tr>
+        <tr><td>quoteToken</td><td>SpaceX (SPCXB)</td><td>GameStop (GMEB)</td><td><span class="chip chip-good">genuine WBNB</span></td><td>SpaceX (SPCXB) &mdash; same as target</td></tr>
+        <tr><td>quoteToken risk profile</td><td class="chip chip-danger" style="display:inline-block;">uncapped mint, single-EOA beacon</td><td class="chip chip-danger" style="display:inline-block;">same beacon &amp; owner as bBroker's</td><td class="chip chip-good" style="display:inline-block;">no beacon &mdash; real WBNB</td><td class="chip chip-danger" style="display:inline-block;">identical exposure to bBroker's</td></tr>
+        <tr><td>taxProcessor impl</td><td class="mono" style="font-size:11.5px;">0x9fe67a78…dc9569</td><td class="mono" style="font-size:11.5px;">same as bBroker</td><td class="mono" style="font-size:11.5px;">0x28aff281…307ae4 (different)</td><td class="mono" style="font-size:11.5px;">0xa6932beb…22b95a (different)</td></tr>
+        <tr><td>dividend impl</td><td class="mono" style="font-size:11.5px;">0x666c0a0e…76bb031</td><td class="mono" style="font-size:11.5px;">same as bBroker</td><td class="mono" style="font-size:11.5px;">0x0116f1e4…89dea65 (different)</td><td class="mono" style="font-size:11.5px;">0xde658c0a…929654d8 (different)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout callout-warn" style="max-width:none; margin-top:20px;"><b>Only GMEB shares bBroker's exact TaxProcessor/Dividend instances.</b> MAX and MarsCoin each run their own, mutually different, TaxProcessor/Dividend implementations (same contract names/source template, separately deployed &mdash; not independently verified for the same unverified-ADMIN_IMPL/DISPATCH_IMPL gap found on bBroker's). The "one flaw, four victims" framing holds for the token logic itself; it does not automatically extend to the tax/dividend machinery for MAX and MarsCoin without separately checking their instances.</div>
+  <div class="callout callout-warn" style="max-width:none;"><b>Discovery-brief correction:</b> MarsCoin does not pair against USDT on-chain. Its <code>quoteToken()</code> and its pool's own <code>token0()</code>/<code>token1()</code> both resolve to the same SpaceX/SPCXB address as bBroker's pool. A separate, unrelated "Marscoin"/USDT pair exists on BSC and was confirmed &mdash; via independent token identity, not name matching &mdash; to be a different project. Worth reconciling with whoever supplied the original brief.</div>
+  <p class="section-desc" style="margin-top:16px;">Total blast radius of the shared token implementation beyond these 4 named deployments is unknown &mdash; there is no indexer/log access in this pass to enumerate every clone pointed at <code>0x024f1829…156422</code>. See gaps.</p>
+</section>
+
+<section id="gaps">
+  <div class="section-head">
+    <p class="kicker">07 &middot; Unresolved</p>
+    <h2 class="h">What I couldn't pin down &mdash; and what it might be hiding</h2>
+    <p class="section-desc">This is the list the audit should treat as its own blind spots, not as "probably fine."</p>
+  </div>
+
+  <div class="gap"><div class="n">1</div><div><p class="t">Target's ownership-renouncement history is unresolved</p><p class="d">Owner reads as the zero address right now, but I could not find the <code>OwnershipTransferred</code> event that would show when/by whom. I scanned &gt;220,000 blocks (~27+ hours of chain history) via chunked <code>eth_getLogs</code> across multiple public RPC providers and found none; both Etherscan's contract-creation lookup and the BscScan web UI were blocked (free-tier API gate, HTTP 403 respectively).</p><p class="hide">Might be hiding: <b>whether there was a window where the owner could still act</b> before renouncing, and who that owner actually was.</p></div></div>
+
+  <div class="gap"><div class="n">2</div><div><p class="t">Deployer identity and activity pattern not resolved</p><p class="d">Explicitly requested by the discovery brief ("Day-1 deployment — check deployer activity for pattern"). Blocked for the same API/access reasons as #1.</p><p class="hide">Might be hiding: a serial-deployer pattern or history on other tokens that would change how this launch should be read.</p></div></div>
+
+  <div class="gap"><div class="n">3</div><div><p class="t">TaxProcessor's ADMIN_IMPL and DISPATCH_IMPL are unverified</p><p class="d"><code>0x4eaa8543…4c90b</code> and <code>0x54f66a84…9fdcce</code>. Circumstantial match to source-level contracts in the verified bundle (matching constructor signatures) &mdash; not a cryptographic bytecode match.</p><p class="hide">Might be hiding: a modified <code>withdrawAll</code> or dispatch routine that behaves differently from the published source.</p></div></div>
+
+  <div class="gap"><div class="n">4</div><div><p class="t">marketAddress is unverified and already holds real flow</p><p class="d"><code>0x421104a9…c2b9c14</code>, 500 bytes of bytecode, no source. Already received 303.26 quote tokens historically.</p><p class="hide">Might be hiding: anything from a simple wallet forwarder to logic that redirects or traps funds &mdash; genuinely can't see behind it.</p></div></div>
+
+  <div class="gap"><div class="n">5</div><div><p class="t">SwapRegistry's actual logic contract is unverified</p><p class="d">The proxy shell is standard and verified; the implementation it points to, <code>0x9a681bc1…7485daa67a65</code>, has no published source. Currently dormant for this token (<code>converter = address(0)</code>).</p><p class="hide">Might be hiding: anything &mdash; only matters the moment a converter is set and this path becomes live.</p></div></div>
+
+  <div class="gap"><div class="n">6</div><div><p class="t">Compliance and PauseManager role rosters incomplete</p><p class="d">Each contract's <code>DEFAULT_ADMIN_ROLE</code> was enumerated (single holder each), but <code>OPS_ROLE</code>/<code>COMPLIANCE_ROLE</code> membership was not &mdash; these roles can also blocklist or pause.</p><p class="hide">Might be hiding: additional parties who can freeze the quote token or blocklist the pool right now, with no further upgrade needed.</p></div></div>
+
+  <div class="gap"><div class="n">7</div><div><p class="t">~1.89% of LP tokens are held by an unidentified address</p><p class="d">2,578.97 of 136,209.59 LP tokens in the main pool. 98.11% is confirmed burned; the residual didn't match any of the addresses already surfaced in this graph (Portal, both single-EOA upgrade keys, either Safe, marketAddress).</p><p class="hide">Might be hiding: a small held-back liquidity position under a wallet not yet identified.</p></div></div>
+
+  <div class="gap"><div class="n">8</div><div><p class="t">Claimed $133,677 TVL not re-priced independently</p><p class="d">I have the raw on-chain reserves (302.82 SpaceX / 88.93M bBroker) as primary-source ground truth, but did not cross-check the dollar figure against a USD price oracle.</p><p class="hide">Might be hiding: nothing sinister, most likely &mdash; but the dollar figure itself is un-vouched-for here.</p></div></div>
+
+  <div class="gap"><div class="n">9</div><div><p class="t">Portal's 485KB implementation not read line-by-line</p><p class="d">Its role, ownership chain, and the specific calls TaxProcessor makes into it were confirmed; the full bonding-curve/pricing-curve internals and any admin surface beyond what's exposed through <code>IPortal</code> were not exhaustively reviewed.</p><p class="hide">Might be hiding: additional privileged entry points not visible from the interfaces this token's stack actually calls.</p></div></div>
+
+  <div class="gap"><div class="n">10</div><div><p class="t">Full blast radius of the shared token implementation is unknown</p><p class="d">Confirmed 4 clones of <code>0x024f1829…156422</code> (the 3 named siblings plus target). No indexer/log access in this pass to enumerate every clone that exists.</p><p class="hide">Might be hiding: more deployments beyond these 4 carrying the exact same implementation-level risk.</p></div></div>
+
+  <div class="gap"><div class="n">11</div><div><p class="t">Gnosis Safe signers identified by address only</p><p class="d">Both Safes (feeReceiver, Portal's ProxyAdmin owner) resolved to their 4 signer addresses and 3-of-4 threshold, but not to real-world identities, and pending/queued transactions on either Safe were not checked.</p><p class="hide">Might be hiding: a transaction already queued and one signature away from execution.</p></div></div>
+
+</section>
+
+<footer>
+  <div class="cols">
+    <div>
+      <h5>Method</h5>
+      <ul>
+        <li>Etherscan V2 unified API (<code>contract/getsourcecode</code> only &mdash; <code>proxy</code>/<code>account</code>/<code>logs</code> modules were gated on this key's tier for BSC)</li>
+        <li>Public BSC JSON-RPC (bsc-rpc.publicnode.com, bsc.drpc.org, bsc.rpc.blxrbdn.com) for eth_call / eth_getCode / eth_getStorageAt / eth_getLogs</li>
+        <li>EIP-1167 clones decoded from raw bytecode; EIP-1967 implementation/admin/beacon slots read directly and cross-checked against explorer-reported values</li>
+        <li>Every address classified as EOA vs. contract vs. clone before being treated as an endpoint</li>
+      </ul>
+    </div>
+    <div>
+      <h5>Scope note</h5>
+      <ul>
+        <li>Facts and live state only &mdash; exploitability, severity, and remediation are explicitly out of scope for this pass</li>
+        <li>All addresses are public on-chain data</li>
+        <li>Snapshot at BSC block ≈116,120,631 &middot; 2026-08-15</li>
+      </ul>
+    </div>
+  </div>
+  <div>Contract graph &middot; bBroker / FlapTaxTokenV3 &middot; BNB Smart Chain</div>
+</footer>
+
+</div>

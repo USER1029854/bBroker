@@ -1,0 +1,186 @@
+{
+  "chain": "BNB Smart Chain (56)",
+  "report_block": 116120631,
+  "report_date": "2026-08-15",
+  "target": {
+    "label": "bBroker",
+    "address": "0xf1969f437fe3c485468fb17b0d9861c24dcd7777",
+    "type": "EIP-1167 minimal-proxy clone",
+    "implementation": "0x024f18294970b5c76c0691b87f138a0317156422",
+    "implementation_name": "FlapTaxTokenV3",
+    "verified": true,
+    "owner": "0x0000000000000000000000000000000000000000",
+    "notes": "name()/symbol() both read 'bBroker'. Owner is the zero address; onlyOwner functions permanently dead."
+  },
+  "downstream": [
+    {
+      "label": "TaxProcessor",
+      "address": "0xab94d82edf0e8b95ef3265d28497d7ad45534bfe",
+      "type": "EIP-1167 minimal-proxy clone",
+      "implementation": "0x9fe67a78f05c6569db77e3f4d957ed67bddc9569",
+      "implementation_name": "TaxProcessorUniV2",
+      "verified": true,
+      "owner": "0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0",
+      "owner_label": "Portal"
+    },
+    {
+      "label": "TaxProcessor ADMIN_IMPL (delegatecall target for all admin functions incl. withdrawAll)",
+      "address": "0x4eaa85438001a02014c6f61dd993883f6674c90b",
+      "type": "contract",
+      "verified": false,
+      "notes": "Circumstantial match to TaxProcessorAdminImpl in the verified bundle; not cryptographically confirmed"
+    },
+    {
+      "label": "TaxProcessor DISPATCH_IMPL (delegatecall target for dispatch())",
+      "address": "0x54f66a84d50eff0b0a2b4e1fa3806567149fdcce",
+      "type": "contract",
+      "verified": false,
+      "notes": "Circumstantial match to TaxProcessorV2DispatchImpl in the verified bundle; not cryptographically confirmed"
+    },
+    {
+      "label": "TaxProcessor feeReceiver",
+      "address": "0x8a08d98cbb218fceb318ecf3abc1ba43d8a7ab0e",
+      "type": "GnosisSafeProxy",
+      "verified": true,
+      "multisig_threshold": "3-of-4",
+      "signers": [
+        "0x29a64981d327c2b4893f1bb84aa9a6266efbb491",
+        "0xa85c06f58b6a2f1bf577b15f20f4aa66d8a334ec",
+        "0x01db37579e55ce13f4504019025e36047bdad845",
+        "0xd8b61d3c1fe630d1a827256231c14bd61b0d4ad5"
+      ]
+    },
+    {
+      "label": "TaxProcessor marketAddress",
+      "address": "0x421104a972c49e593778cc1d73060cf1dc2b9c14",
+      "type": "contract, 500 bytes",
+      "verified": false,
+      "notes": "Already received 303.26 quote tokens (totalQuoteSentToMarketing)"
+    },
+    {
+      "label": "Dividend",
+      "address": "0xcdde5ba567c2f85b979117e21ba1c2d6f2e4c12a",
+      "type": "EIP-1167 minimal-proxy clone",
+      "implementation": "0x666c0a0e0cccb2305bc2d9aa6445c3ff076bb031",
+      "implementation_name": "Dividend",
+      "verified": true,
+      "owner": "0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0",
+      "owner_label": "Portal"
+    },
+    {
+      "label": "mainPool (bBroker / SpaceX LP)",
+      "address": "0xe86fe12052c138e9b5b641364d5e5765310c5c5b",
+      "type": "PancakePair",
+      "verified": true,
+      "factory": "0xca143ce32fe78f1f7019d7d551a6402fc5350c73",
+      "factory_matches_router": true,
+      "lp_burned_pct": 98.11
+    },
+    {
+      "label": "v2Router",
+      "address": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+      "type": "PancakeSwap V2 Router",
+      "verified": true,
+      "notes": "WETH() and factory() cross-checked against TaxProcessor.weth and mainPool.factory()"
+    }
+  ],
+  "upstream": [
+    {
+      "label": "Portal",
+      "address": "0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0",
+      "type": "TransparentUpgradeableProxy (EIP-1967)",
+      "implementation": "0x153378bbfa36411d34c20862725223e11665b74f",
+      "implementation_name": "Portal",
+      "verified": true,
+      "proxy_admin": "0xb2480c2d17bf4510701c4def374de6d22e039bd4",
+      "proxy_admin_type": "ProxyAdmin, verified",
+      "proxy_admin_owner": "0x1f96bc88f0794060433be5f3ec9159a9c4f08a3b",
+      "proxy_admin_owner_type": "GnosisSafe, 3-of-4",
+      "proxy_admin_owner_signers": [
+        "0xa85c06f58b6a2f1bf577b15f20f4aa66d8a334ec",
+        "0x29a64981d327c2b4893f1bb84aa9a6266efbb491",
+        "0x01db37579e55ce13f4504019025e36047bdad845",
+        "0x705163cf642a975d2f0570463be93aab7993d1c2"
+      ],
+      "notes": "Owns TaxProcessor and Dividend outright. getTokenV8(target) cross-checked and matches directly-read token state."
+    },
+    {
+      "label": "SwapRegistry",
+      "address": "0x644a8f560138418bad4edefc7c17878a3c2fbeb6",
+      "type": "TransparentUpgradeableProxy (EIP-1967)",
+      "implementation": "0x9a681bc1350636bbf81085207cde7485daa67a65",
+      "verified": false,
+      "proxy_admin": "0x830c709805612ab460c3c1e249cfc058cb049d95",
+      "proxy_admin_type": "ProxyAdmin, verified",
+      "proxy_admin_owner": "0x8187f13ed6c7c9554afe4dd4c4d4960174846063",
+      "proxy_admin_owner_type": "bare EOA, not a multisig",
+      "notes": "Implementation unverified. Currently dormant for this token (converter = address(0))."
+    },
+    {
+      "label": "quoteToken \"SpaceX\" (SPCXB)",
+      "address": "0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1",
+      "type": "BeaconProxy",
+      "verified": true,
+      "beacon": "0x156d6dce9a4f6139a3406f1f021f1a4880de93a3",
+      "beacon_type": "UpgradeableBeacon, verified",
+      "beacon_owner": "0x4333daf4481f281f3d3d2b8735ce80bc00028d0c",
+      "beacon_owner_type": "bare EOA - single key controls upgrade for every proxy on this beacon",
+      "current_implementation": "0xcfed6c4679297ea4889f8183bc057b4a86c64e46",
+      "current_implementation_name": "SecuritiesToken",
+      "identifier": "AE000A4AVAW6",
+      "shared_beacon_confirmed_with": ["GMEB sibling's quoteToken 'GameStop' (GMEB)"],
+      "roles": {
+        "DEFAULT_ADMIN_ROLE": [
+          { "address": "0x45e35fe982f3869221b222abea372fa97aa7679d", "type": "EOA" }
+        ],
+        "ISSUER_ROLE": [
+          { "address": "0xa42436335a41fa6c82cde224ae2b82c025027e5b", "type": "EOA - also operator of OperatorWallet and owner of BurnWallet below" },
+          { "address": "0x5948602680fe4aea08d98302337a2715b3aadad1", "type": "OperatorWallet proxy", "implementation": "0xd00eb2a87e7b699b75be975c2edae47d36cf07dd", "implementation_verified": true, "mint_gate": "onlyOperatorAndOwner", "live_owner": "0xb2f56fc21efe0f3921fc28adecacc36a4bfdcac1", "live_operator": "0xa42436335a41fa6c82cde224ae2b82c025027e5b" },
+          { "address": "0xc94e485510c458860f89d23dcb8dd34bd10e6b8b", "type": "BurnWallet proxy", "implementation": "0x72f6389c01bffce7698fa5135cbf75191fe56d17", "implementation_verified": true, "burn_gate": "onlyOwner", "live_owner": "0xa42436335a41fa6c82cde224ae2b82c025027e5b" }
+        ]
+      },
+      "distinct_controlling_eoas_for_mint_or_burn": [
+        "0x45e35fe982f3869221b222abea372fa97aa7679d",
+        "0xa42436335a41fa6c82cde224ae2b82c025027e5b",
+        "0xb2f56fc21efe0f3921fc28adecacc36a4bfdcac1"
+      ],
+      "mint_cap": "none - mint(uint256 amount) has no supply cap in the function body",
+      "mint_enabled": true,
+      "burn_enabled": true,
+      "compliance_module": "0x53dba7aabde774787a1f57236b235567da8e14f4",
+      "compliance_module_verified": true,
+      "compliance_default_admin": "0x6f64f80b50efbf0f5f13d72d16ec17a59abbe5c6",
+      "mainPool_blocklisted": false,
+      "pause_manager": "0x9fc74be63f3589485b2423984a7a0557e0cf700a",
+      "pause_manager_verified": true,
+      "all_tokens_paused": false,
+      "this_token_paused": false
+    }
+  ],
+  "siblings": [
+    {
+      "label": "GMEB (utility token)",
+      "address": "0xede00776439f9c49c592e43eee34777a51847777",
+      "implementation_match": "0x024f18294970b5c76c0691b87f138a0317156422 (byte-identical to target)",
+      "taxProcessor_implementation": "0x9fe67a78f05c6569db77e3f4d957ed67bddc9569 (same as target)",
+      "dividend_implementation": "0x666c0a0e0cccb2305bc2d9aa6445c3ff076bb031 (same as target)",
+      "quoteToken": "0x46ceefda28dd7207059ed19b0acdc026955bb15c (GameStop/GMEB, same beacon as target's SpaceX/SPCXB)"
+    },
+    {
+      "label": "MAX (Giggle Mascot)",
+      "address": "0xe9bc5c6a86caa44fd7b469bf3cc7c563e4f77777",
+      "implementation_match": "0x024f18294970b5c76c0691b87f138a0317156422 (byte-identical to target)",
+      "taxProcessor_implementation": "0x28aff2817dc5b17de15194ac2861a9caa8307ae4 (different from target)",
+      "dividend_implementation": "0x0116f1e42977eccdfd926fef688c6a7d289dea65 (different from target)",
+      "quoteToken": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c (genuine WBNB - no beacon risk)"
+    },
+    {
+      "label": "MarsCoin",
+      "address": "0xfe189e97832da1573e4e4ff034f4ffc3a15c7777",
+      "implementation_match": "0x024f18294970b5c76c0691b87f138a0317156422 (byte-identical to target)",
+      "taxProcessor_implementation": "0xa6932beb965267a72f073e40a9f5fca4fc22b95a (different from target)",
+      "dividend_implementation": "0xde658c0a314a91c08555c9c6ab57a169929654d8 (different from target)",
+      "quoteToken": "0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1 (same SpaceX/SPCXB as target - NOT USDT as the original discovery brief stated)"
+    }
+  ]
+}

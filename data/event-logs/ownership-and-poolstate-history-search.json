@@ -1,0 +1,20 @@
+{
+  "purpose": "Reconstruct when/by whom the target clone's owner was set to the zero address, and when startMigration()/finalizeMigration() were called, since Etherscan's account/proxy/logs modules and the BscScan web UI were both inaccessible on this pass.",
+  "target": "0xf1969f437fe3c485468fb17b0d9861c24dcd7777",
+  "topics_searched": {
+    "OwnershipTransferred(address,address)": "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e",
+    "PoolStateChanged(uint8,uint8)": "0x415234d2d8252539e96fb6c66ec4b3a9fd441ef58da0de24639c3e655503ec2"
+  },
+  "method": "chunked eth_getLogs against public BSC RPC endpoints (bsc-rpc.publicnode.com, bsc.drpc.org, bsc.rpc.blxrbdn.com), 5000-9500 block windows, filtered by topic0",
+  "blocks_covered": "115,900,000 to 116,120,631 (block ~116,120,631 = 2026-08-15, ~220,631 blocks / >27 hours of chain history at the current ~0.45s BSC block time)",
+  "result": "zero OwnershipTransferred or PoolStateChanged events found anywhere in the covered range",
+  "cross_check": "Same range DOES contain 452 Transfer, 452 TransferFlapToken, and 231 Approval events for this address, confirming the RPC/log pipeline itself works correctly and the empty result is not a tooling failure",
+  "interpretation": "The founding sequence (initialize -> startMigration -> finalizeMigration -> ownership renouncement) most likely happened before block 115,900,000, i.e. the clone may be somewhat older than the 'Age: 1d' figure in the original discovery listing suggested (that figure may track pool/LP creation rather than clone deployment)",
+  "blocked_alternative_lookups": [
+    "Etherscan V2 module=contract&action=getcontractcreation -> 'Free API access is not supported for this chain' on this key's tier",
+    "Etherscan V2 module=account&action=txlist -> same restriction",
+    "Etherscan V2 module=logs&action=getLogs -> same restriction",
+    "https://bscscan.com/address/0xf1969f437fe3c485468fb17b0d9861c24dcd7777 web page -> HTTP 403 (bot protection)"
+  ],
+  "status": "unresolved - see report gap #1"
+}
